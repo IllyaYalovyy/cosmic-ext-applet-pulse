@@ -4,7 +4,7 @@ GitHub Actions builds a source RPM on each push and pull request, rebuilds it on
 
 ## Copr releases
 
-A stable tag such as `v0.5.2` must match the version in Cargo.toml. Pushing the tag runs all checks on that commit, submits the tested source RPM to [the Pulse Copr project](https://copr.fedorainfracloud.org/coprs/etf2026/cosmic-ext-applet-pulse/), and waits for Copr to finish. A fresh Fedora container then installs that version with DNF and runs a sensor sample. The Actions run shows the results.
+A stable tag such as `v0.5.2` must match the version in Cargo.toml. Pushing the tag runs all checks on that commit, submits the tested source RPM to [the Pulse Copr project](https://copr.fedorainfracloud.org/coprs/etf2026/cosmic-ext-applet-pulse/), and waits for Copr to finish. A fresh Fedora container then installs that version with DNF and runs a sensor sample. After that test passes, GitHub publishes a stable release with the binary and source RPMs, source archives, test artifacts and checksums. The stable release workflow can also be rerun manually with the successful tag workflow run ID.
 
 ### One-time configuration
 

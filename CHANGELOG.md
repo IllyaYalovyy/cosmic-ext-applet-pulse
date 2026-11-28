@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.3 — 2026-11-28
+
+- Publish verified Fedora release artifacts to GitHub after the Copr install test passes.
+
 ## 0.5.2 — 2026-11-28
 
 - Build Fedora packages from source RPMs and publish stable version tags to Copr through CI.
