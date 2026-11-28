@@ -16,11 +16,14 @@ Open **Settings** in the popup to choose panel meters, change the refresh interv
 
 ## Install on Fedora 45 (x86_64)
 
-Download the Fedora 45 RPM and its matching `SHA256SUMS` from [GitHub Releases](https://github.com/IllyaYalovyy/cosmic-ext-applet-pulse/releases). From the directory containing those two files, verify the RPM and install it with DNF. DNF installs the required runtime libraries.
+Enable the [Pulse Copr repository](https://copr.fedorainfracloud.org/coprs/etf2026/cosmic-ext-applet-pulse/) and install the RPM with DNF:
 
 ```sh
-sha256sum --check --ignore-missing SHA256SUMS && sudo dnf install ./cosmic-ext-applet-pulse-*.fc45.x86_64.rpm
+sudo dnf copr enable etf2026/cosmic-ext-applet-pulse
+sudo dnf install cosmic-ext-applet-pulse
 ```
+
+Pulse will receive updates with your regular Fedora packages. You can also download a standalone RPM from [GitHub Releases](https://github.com/IllyaYalovyy/cosmic-ext-applet-pulse/releases/latest).
 
 ## Build from source on Ubuntu or Fedora
 

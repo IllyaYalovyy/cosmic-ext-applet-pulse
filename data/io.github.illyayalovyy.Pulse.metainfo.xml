@@ -21,6 +21,9 @@
   </provides>
   <supports><control>keyboard</control><control>pointing</control></supports>
   <releases>
+    <release version="0.5.4" date="2026-11-28">
+      <description><p>Document RPM installation from the Fedora Copr repository.</p></description>
+    </release>
     <release version="0.5.3" date="2026-11-28">
       <description><p>Publish verified stable packages to GitHub Releases.</p></description>
     </release>

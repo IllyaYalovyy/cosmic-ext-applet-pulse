@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.4 — 2026-11-28
+
+- Document how to install Pulse from its Fedora Copr repository.
+
 ## 0.5.3 — 2026-11-28
 
 - Publish verified Fedora release artifacts to GitHub after the Copr install test passes.
