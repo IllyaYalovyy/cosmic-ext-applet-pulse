@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.1 — 2026-11-28
+
+- Simplify the README with Fedora and Ubuntu installation instructions and a screenshot of Pulse.
+
 ## 0.5.0 — 2026-11-13
 
 - Separate live Readings from Settings, keeping navigation above the scrollable content.
