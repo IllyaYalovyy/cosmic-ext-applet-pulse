@@ -193,6 +193,7 @@ jobs:
           version=${GITHUB_REF_NAME#v}
           # Allow time for Copr to regenerate the repository metadata.
           for attempt in {1..10}; do
+            echo "Checking Copr metadata (attempt $attempt of 10)"
             if dnf install -y --refresh "cosmic-ext-applet-pulse-$version-1.fc45.x86_64"; then break; fi
             sleep 15
           done
