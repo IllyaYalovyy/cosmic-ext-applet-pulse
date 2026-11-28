@@ -21,6 +21,9 @@
   </provides>
   <supports><control>keyboard</control><control>pointing</control></supports>
   <releases>
+    <release version="0.5.2" date="2026-11-28">
+      <description><p>Automate Fedora Copr builds for stable releases.</p></description>
+    </release>
     <release version="0.5.1" date="2026-11-28">
       <description><p>Update Fedora and Ubuntu installation instructions and add a screenshot.</p></description>
     </release>

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.2 — 2026-11-28
+
+- Build Fedora packages from source RPMs and publish stable version tags to Copr through CI.
+
 ## 0.5.1 — 2026-11-28
 
 - Simplify the README with Fedora and Ubuntu installation instructions and a screenshot of Pulse.

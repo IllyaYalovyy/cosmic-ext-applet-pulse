@@ -3,6 +3,7 @@ name: Test, package and publish
 on:
   push:
     branches: ['**']
+    tags: ['v*.*.*']
   pull_request:
   workflow_dispatch:
 
@@ -36,7 +37,7 @@ jobs:
       - name: Install build and validation tools
         run: |
           dnf install -y git gcc gcc-c++ curl python3 tar gzip findutils \
-            rpm-build rpm-build-libs cpio binutils pkgconf-pkg-config \
+            rust cargo rpm-build rpm-build-libs cpio binutils pkgconf-pkg-config \
             wayland-devel libxkbcommon-devel systemd-devel libinput-devel \
             libseat-devel mesa-libEGL-devel fontconfig-devel dbus-devel \
             desktop-file-utils appstream
@@ -69,7 +70,11 @@ jobs:
       - name: Build RPM and run quality gate
         shell: bash
         run: |
-          export PULSE_RPM_RELEASE="0.${GITHUB_RUN_NUMBER}.git${GITHUB_SHA:0:12}"
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF_NAME" == "v${{ steps.version.outputs.version }}" ]]
+          else
+            export PULSE_RPM_RELEASE="0.${GITHUB_RUN_NUMBER}.git${GITHUB_SHA:0:12}"
+          fi
           ./scripts/build-release.sh
       - name: Run all headless tests in debug and release profiles
         run: ./scripts/ci-checks.sh
@@ -79,6 +84,14 @@ jobs:
         with:
           name: pulse-fedora45-x86_64-${{ github.sha }}
           path: dist/${{ steps.version.outputs.version }}/*
+          if-no-files-found: error
+          retention-days: 30
+      - name: Save the tested stable source RPM
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pulse-stable-srpm-${{ github.sha }}
+          path: target/srpm/${{ steps.version.outputs.version }}/cosmic-ext-applet-pulse-${{ steps.version.outputs.version }}-1.fc45.src.rpm
           if-no-files-found: error
           retention-days: 30
       - name: Upload graph previews even if a later check fails
@@ -138,3 +151,51 @@ jobs:
               assert asset['digest'] == 'sha256:' + hashlib.sha256(path.read_bytes()).hexdigest()
           PYVERIFY
           gh release edit "$tag" --draft=false --prerelease --latest=false
+
+  copr-publish:
+    needs: [workflow-check, fedora]
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    container: fedora:45
+    environment: copr-release
+    timeout-minutes: 120
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: pulse-stable-srpm-${{ github.sha }}
+          path: srpm
+      - run: dnf install -y copr-cli
+      - name: Submit source RPM and wait for Copr
+        shell: bash
+        env:
+          COPR_CONFIG: ${{ secrets.COPR_CONFIG }}
+        run: |
+          set -euo pipefail
+          : "${COPR_CONFIG:?Set COPR_CONFIG in the copr-release environment}"
+          config=$(mktemp)
+          trap 'rm -f "$config"' EXIT
+          printf '%s\n' "$COPR_CONFIG" > "$config"
+          unset COPR_CONFIG
+          copr-cli --config "$config" build --chroot fedora-45-x86_64 etf2026/cosmic-ext-applet-pulse srpm/*.src.rpm
+
+  copr-install:
+    needs: copr-publish
+    runs-on: ubuntu-24.04
+    container: fedora:45
+    timeout-minutes: 15
+    steps:
+      - name: Install the tagged version from Copr and sample sensors
+        shell: bash
+        run: |
+          set -euo pipefail
+          dnf install -y 'dnf5-command(copr)'
+          dnf copr enable -y etf2026/cosmic-ext-applet-pulse
+          version=${GITHUB_REF_NAME#v}
+          # Allow time for Copr to regenerate the repository metadata.
+          for attempt in {1..10}; do
+            if dnf install -y --refresh "cosmic-ext-applet-pulse-$version-1.fc45.x86_64"; then break; fi
+            sleep 15
+          done
+          [[ $(rpm -q --queryformat '%{VERSION}-%{RELEASE}' cosmic-ext-applet-pulse) == "$version-1.fc45" ]]
+          timeout 30 cosmic-ext-applet-pulse --sample > sample.txt
+          grep -q 'Snapshot {' sample.txt
